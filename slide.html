@@ -1,0 +1,93 @@
+<!doctype html>
+<html lang="el">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Η διαφάνειά μου</title>
+<style>
+:root{--ink:#1d2433;--line:#cfd6e4;--accent:#3f51b5;--ok:#1b8a3a;--bad:#c0392b}
+*{box-sizing:border-box}
+body{margin:0;padding:12px;font-family:system-ui,"Segoe UI",Roboto,Arial,sans-serif;color:var(--ink);background:#f4f6fb}
+h1{font-size:18px;margin:0 0 4px}
+p.hint{margin:0 0 10px;font-size:14px;color:#44506a}
+.tools{display:flex;flex-wrap:wrap;gap:14px;margin-bottom:10px;font-size:14px;align-items:center}
+.tools .grp{display:flex;gap:6px;align-items:center}
+.tools button{border:2px solid var(--line);background:#fff;border-radius:8px;padding:5px 10px;cursor:pointer;font-size:14px}
+.tools button.on{border-color:var(--accent);background:#e8ebfa;font-weight:600}
+.sw{width:30px;height:30px;padding:0!important;border-radius:50%!important}
+#slide{position:relative;width:100%;max-width:820px;aspect-ratio:16/9;border-radius:10px;border:2px solid #9aa5c4;padding:3.5% 5%;display:flex;flex-direction:column;gap:3%;overflow:hidden;transition:background .2s}
+#slide [contenteditable]{outline:none;border:2px dashed transparent;border-radius:6px;padding:4px 8px;cursor:text}
+#slide [contenteditable]:hover{border-color:rgba(130,140,170,.7)}
+#slide [contenteditable]:focus{border-color:#ffb300;background:rgba(255,255,255,.12)}
+[contenteditable]:empty:before{content:attr(data-ph);opacity:.55}
+#title{font-size:clamp(20px,4.4vw,36px);font-weight:700;text-align:center}
+.cols{display:flex;gap:4%;flex:1;min-height:0}
+#rules{flex:1;display:flex;flex-direction:column;gap:6%;font-size:clamp(14px,2.6vw,22px)}
+#rules div{display:list-item;list-style:disc;margin-left:1.2em}
+#pic{width:30%;display:flex;align-items:center;justify-content:center;font-size:clamp(40px,10vw,90px);border:2px dashed rgba(130,140,170,.7);border-radius:10px;cursor:pointer;user-select:none;text-align:center;line-height:1.1}
+#pic small{display:block;font-size:12px;opacity:.7}
+.row{margin-top:12px;display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+.go{background:var(--accent);color:#fff;border:0;border-radius:8px;padding:9px 16px;font-size:15px;cursor:pointer}
+#res{margin-top:10px;max-width:820px;background:#fff;border:1px solid var(--line);border-radius:10px;padding:8px 14px;font-size:14px}
+#res div{padding:3px 0}
+.ok{color:var(--ok)}.bad{color:var(--bad)}
+</style>
+</head>
+<body>
+<h1>Φτιάξε τη διαφάνειά σου</h1>
+<p class="hint">Κάνε κλικ στα πλαίσια και γράψε τον τίτλο και τους δύο κανόνες για μια καλή διαφάνεια. Διάλεξε φόντο, χρώμα κειμένου και εικόνα. Μετά πάτα «Έλεγχος».</p>
+
+<div class="tools">
+  <div class="grp">Φόντο:
+    <button class="sw on" data-bg="#ffffff" style="background:#fff" title="Λευκό"></button>
+    <button class="sw" data-bg="#10142b" style="background:#10142b" title="Διάστημα"></button>
+    <button class="sw" data-bg="#b5452a" style="background:#b5452a" title="Άρης"></button>
+    <button class="sw" data-bg="#ffe9a8" style="background:#ffe9a8" title="Κίτρινο"></button>
+  </div>
+  <div class="grp">Χρώμα κειμένου:
+    <button class="sw on" data-fg="#111111" style="background:#111" title="Μαύρο"></button>
+    <button class="sw" data-fg="#ffffff" style="background:#fff" title="Λευκό"></button>
+    <button class="sw" data-fg="#ffd400" style="background:#ffd400" title="Κίτρινο"></button>
+  </div>
+</div>
+
+<div id="slide" style="background:#fff;color:#111">
+  <div id="title" contenteditable="true" data-ph="Κάνε κλικ και γράψε τον τίτλο"></div>
+  <div class="cols">
+    <div id="rules">
+      <div id="r1" contenteditable="true" data-ph="Κανόνας 1: κάνε κλικ και γράψε"></div>
+      <div id="r2" contenteditable="true" data-ph="Κανόνας 2: κάνε κλικ και γράψε"></div>
+    </div>
+    <div id="pic" title="Κλικ για να αλλάξεις εικόνα"><span>＋<small>κλικ για εικόνα</small></span></div>
+  </div>
+</div>
+
+<div class="row"><button class="go" id="chk">Έλεγχος διαφάνειας</button>
+<span style="font-size:13px;color:#44506a">Μην ξεχάσεις να γράψεις τους κανόνες σου και στο πλαίσιο που είναι πιο κάτω.</span></div>
+<div id="res" hidden></div>
+
+<script>
+const slide=document.getElementById('slide'),pic=document.getElementById('pic');
+let bg='#ffffff',fg='#111111',img='';
+const imgs=['🚀','🔴','⚖️','📏'];let ii=-1;
+function lum(h){const n=parseInt(h.slice(1),16),c=[n>>16&255,n>>8&255,n&255].map(v=>{v/=255;return v<=.03928?v/12.92:Math.pow((v+.055)/1.055,2.4)});return .2126*c[0]+.7152*c[1]+.0722*c[2]}
+function contrast(a,b){const x=lum(a),y=lum(b);return (Math.max(x,y)+.05)/(Math.min(x,y)+.05)}
+function paint(){slide.style.background=bg;slide.style.color=fg}
+document.querySelectorAll('[data-bg]').forEach(b=>b.onclick=()=>{document.querySelectorAll('[data-bg]').forEach(x=>x.classList.remove('on'));b.classList.add('on');bg=b.dataset.bg;paint()});
+document.querySelectorAll('[data-fg]').forEach(b=>b.onclick=()=>{document.querySelectorAll('[data-fg]').forEach(x=>x.classList.remove('on'));b.classList.add('on');fg=b.dataset.fg;paint()});
+pic.onclick=()=>{ii=(ii+1)%imgs.length;img=imgs[ii];pic.innerHTML=img};
+document.querySelectorAll('[contenteditable]').forEach(e=>e.addEventListener('paste',ev=>{ev.preventDefault();document.execCommand('insertText',false,(ev.clipboardData.getData('text')||'').replace(/\s+/g,' '))}));
+const words=t=>t.trim()?t.trim().split(/\s+/).length:0;
+document.getElementById('chk').onclick=()=>{
+  const t=document.getElementById('title').innerText,a=document.getElementById('r1').innerText,b=document.getElementById('r2').innerText;
+  const L=[];const add=(ok,good,bad)=>L.push(`<div class="${ok?'ok':'bad'}">${ok?'✔':'✘'} ${ok?good:bad}</div>`);
+  add(words(t)>0&&words(t)<=8,'Η διαφάνεια έχει σύντομο τίτλο (Β4.9).',words(t)==0?'Λείπει ο τίτλος. Κάθε διαφάνεια χρειάζεται τίτλο (Β4.9).':'Ο τίτλος είναι μεγάλος. Κράτησέ τον μέχρι 8 λέξεις (Β4.9).');
+  add(words(a)>0&&words(b)>0,'Έγραψες και τους δύο κανόνες.','Γράψε και τους δύο κανόνες.');
+  add(words(a)<=12&&words(b)<=12&&words(a)>0&&words(b)>0,'Οι κανόνες είναι σύντομες φράσεις με κουκκίδα (Β4.11).','Κάθε κανόνας να είναι σύντομη φράση, μέχρι 12 λέξεις (Β4.11).');
+  const c=contrast(bg,fg);add(c>=4.5,'Το κείμενο διαβάζεται καλά πάνω στο φόντο (Β4.10).','Το κείμενο δεν διαβάζεται καλά πάνω σε αυτό το φόντο. Άλλαξε χρώμα κειμένου ή φόντο (Β4.10).');
+  add(bg!=='#ffffff','Διάλεξες δικό σου φόντο (Β4.10).','Δοκίμασε να αλλάξεις το φόντο της διαφάνειας (Β4.10).');
+  add(!!img,'Η διαφάνεια έχει εικόνα (Β4.13).','Πρόσθεσε μια εικόνα: κάνε κλικ στο πλαίσιο δεξιά (Β4.13).');
+  const r=document.getElementById('res');r.innerHTML=L.join('');r.hidden=false};
+</script>
+</body>
+</html>
