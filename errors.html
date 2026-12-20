@@ -1,0 +1,90 @@
+<!doctype html>
+<html lang="el">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Βρες τα λάθη</title>
+<style>
+:root{--ink:#1d2433;--line:#cfd6e4;--accent:#3f51b5;--ok:#1b8a3a;--bad:#c0392b}
+*{box-sizing:border-box}
+body{margin:0;padding:12px;font-family:system-ui,"Segoe UI",Roboto,Arial,sans-serif;color:var(--ink);background:#f4f6fb}
+h1{font-size:18px;margin:0 0 4px}
+p.hint{margin:0 0 10px;font-size:14px;color:#44506a}
+.pair{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+@media(max-width:700px){.pair{grid-template-columns:1fr}}
+.cap{font-size:13px;font-weight:600;margin:0 0 4px}
+.sl{container-type:inline-size;aspect-ratio:16/9;background:#fff;border:2px solid #9aa5c4;border-radius:8px;overflow:hidden;color:#111}
+.in{height:100%;padding:3.5cqw 4.5cqw;display:flex;flex-direction:column;gap:2.5cqw;position:relative}
+.tg{cursor:pointer;border-radius:4px;outline:2px solid transparent;outline-offset:2px;transition:outline-color .15s,background .15s}
+.tg:hover{outline-color:#b8c0dd}
+.tg.sel{outline:3px solid #ff9800;background:rgba(255,152,0,.12)}
+.tg.found{outline:3px solid var(--ok);background:rgba(27,138,58,.14)}
+.tg.missed{outline:3px dashed var(--bad);background:rgba(192,57,43,.10)}
+.tg.wrong{outline:3px solid var(--bad);background:rgba(192,57,43,.18)}
+.row{margin-top:12px;display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+.go{background:var(--accent);color:#fff;border:0;border-radius:8px;padding:9px 16px;font-size:15px;cursor:pointer}
+.go.alt{background:#fff;color:var(--accent);border:2px solid var(--accent)}
+#res{margin-top:10px;max-width:860px;background:#fff;border:1px solid var(--line);border-radius:10px;padding:8px 14px;font-size:14px}
+#res div{padding:3px 0}
+.ok{color:var(--ok)}.bad{color:var(--bad)}
+</style>
+</head>
+<body>
+<h1>Βρες τα λάθη στις διαφάνειες</h1>
+<p class="hint">Οι δύο διαφάνειες έχουν <b>6 λάθη</b>. Κάνε κλικ σε ό,τι νομίζεις ότι είναι λάθος (κλικ ξανά για να το αποεπιλέξεις). Μετά πάτα «Έλεγχος».</p>
+
+<div class="pair">
+  <div>
+    <p class="cap">Διαφάνεια 1</p>
+    <div class="sl"><div class="in">
+      <div class="tg" data-e="1" style="font-size:4.6cqw;font-weight:700">Ο Άρης είναι ο τέταρτος πλανήτης από τον Ήλιο και τον έχουν επισκεφτεί πολλά ρομπότ της NASA</div>
+      <div class="tg" data-e="2" style="font-size:3cqw;line-height:1.3">Ο Άρης έχει μέση απόσταση από τον Ήλιο περίπου 228 εκατομμύρια χιλιόμετρα, η βαρύτητά του είναι περίπου το 38% της βαρύτητας της Γης και ο ένας χρόνος του διαρκεί σχεδόν δύο γήινα έτη.</div>
+      <div style="display:flex;justify-content:space-between;align-items:flex-end;margin-top:auto">
+        <div class="tg" data-e="3" style="font-size:3.2cqw;color:#f1e6a0">Πηγή: NASA</div>
+        <div class="tg" data-e="0" style="font-size:11cqw;line-height:1">🔴</div>
+      </div>
+    </div></div>
+  </div>
+  <div>
+    <p class="cap">Διαφάνεια 2</p>
+    <div class="sl"><div class="in">
+      <div class="tg" data-e="4" style="font-size:7cqw;font-style:italic;font-family:'Brush Script MT','Segoe Script',cursive;color:#7b1fa2">Ο Άρης</div>
+      <div style="display:flex;gap:4cqw;align-items:center;flex:1;min-height:0">
+        <ul class="tg" data-e="6" style="margin:0;padding-left:5cqw;font-size:1.6cqw;flex:1"><li>Κόκκινος πλανήτης</li><li>Δύο φεγγάρια</li><li>Λεπτή ατμόσφαιρα</li></ul>
+        <div style="width:30%;display:flex;justify-content:center;align-items:center"><div class="tg" data-e="5" style="font-size:12cqw;line-height:1"><span style="display:inline-block;transform:scale(2.1,.55)">🚀</span></div></div>
+      </div>
+      <div class="tg" data-e="0" style="position:absolute;right:3cqw;bottom:2cqw;font-size:3cqw">2</div>
+    </div></div>
+  </div>
+</div>
+
+<div class="row"><button class="go" id="chk">Έλεγχος</button><button class="go alt" id="rst">Ξανά από την αρχή</button></div>
+<div id="res" hidden></div>
+
+<script>
+const INFO={
+1:'Ο τίτλος της διαφάνειας 1 είναι πολύ μεγάλος. Ο τίτλος πρέπει να είναι σύντομος και περιεκτικός (Β4.11.1).',
+2:'Η μεγάλη παράγραφος δεν διαβάζεται εύκολα. Καλύτερα σύντομες φράσεις με κουκκίδες (Β4.11.1).',
+3:'Το ανοιχτό κίτρινο κείμενο δεν φαίνεται πάνω στο λευκό φόντο. Διάλεξε χρώμα κειμένου με καλή αντίθεση (Β4.11.9).',
+4:'Ο τίτλος της διαφάνειας 2 έχει άλλη γραμματοσειρά και χρώμα από τη διαφάνεια 1. Μια παρουσίαση πρέπει να έχει συνεπή μορφοποίηση (Β4.10.4).',
+5:'Η εικόνα είναι παραμορφωμένη, γιατί άλλαξε το μέγεθός της χωρίς να κρατηθούν οι αναλογίες (Β4.13.3).',
+6:'Τα γράμματα της λίστας είναι πάρα πολύ μικρά για να διαβαστούν. Άλλαξε το μέγεθος γραμματοσειράς (Β4.11.7).'};
+const all=[...document.querySelectorAll('.tg')];let done=false;
+all.forEach(el=>el.onclick=()=>{if(done)return;el.classList.toggle('sel')});
+document.getElementById('chk').onclick=()=>{
+  done=true;let found=0,wrong=0;const L=[];
+  all.forEach(el=>{el.classList.remove('found','missed','wrong')});
+  for(let e=1;e<=6;e++){
+    const el=all.find(x=>x.dataset.e==e);const sel=el.classList.contains('sel');
+    el.classList.remove('sel');
+    if(sel){found++;el.classList.add('found');L.push(`<div class="ok">✔ ${INFO[e]}</div>`)}
+    else{el.classList.add('missed');L.push(`<div class="bad">✘ Δεν το βρήκες: ${INFO[e]}</div>`)}
+  }
+  all.filter(x=>x.dataset.e==0).forEach(el=>{if(el.classList.contains('sel')){wrong++;el.classList.remove('sel');el.classList.add('wrong')}});
+  if(wrong)L.push(`<div class="bad">✘ Έκανες κλικ και σε ${wrong} ${wrong>1?'στοιχεία':'στοιχείο'} που δεν είχαν λάθος.</div>`);
+  const head=`<div><b>Βρήκες ${found} από 6 λάθη${wrong?', με '+wrong+' λάθος κλικ':''}.</b></div>`;
+  const r=document.getElementById('res');r.innerHTML=head+L.join('');r.hidden=false};
+document.getElementById('rst').onclick=()=>{done=false;all.forEach(el=>el.classList.remove('sel','found','missed','wrong'));document.getElementById('res').hidden=true};
+</script>
+</body>
+</html>

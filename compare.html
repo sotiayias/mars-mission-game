@@ -1,0 +1,85 @@
+<!doctype html>
+<html lang="el">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Ποια διαφάνεια είναι καλύτερη</title>
+<style>
+:root{--ink:#1d2433;--line:#cfd6e4;--accent:#3f51b5;--ok:#1b8a3a;--bad:#c0392b}
+*{box-sizing:border-box}
+body{margin:0;padding:12px;font-family:system-ui,"Segoe UI",Roboto,Arial,sans-serif;color:var(--ink);background:#f4f6fb}
+h1{font-size:18px;margin:0 0 4px}
+p.hint{margin:0 0 10px;font-size:14px;color:#44506a}
+.pair{display:grid;grid-template-columns:1fr 1fr;gap:12px;max-width:900px}
+@media(max-width:700px){.pair{grid-template-columns:1fr}}
+.opt{background:#fff;border:3px solid var(--line);border-radius:12px;padding:8px;cursor:pointer;text-align:left}
+.opt:hover{border-color:#9aa5c4}
+.opt.pick{border-color:var(--accent)}
+.opt.right{border-color:var(--ok)}.opt.wrong{border-color:var(--bad)}
+.opt b{display:block;font-size:13px;margin-bottom:4px}
+.sl{container-type:inline-size;aspect-ratio:16/9;border:1px solid #9aa5c4;border-radius:6px;overflow:hidden}
+.in{height:100%;padding:3.5cqw 4.5cqw;display:flex;flex-direction:column;gap:2cqw}
+.strip{display:grid;grid-template-columns:1fr 1fr;gap:6px}
+.strip .sl{aspect-ratio:16/9}
+.q{margin-top:12px;max-width:900px;font-size:15px}
+select{font-size:15px;padding:6px;border-radius:8px;border:2px solid var(--line);max-width:100%}
+.go{background:var(--accent);color:#fff;border:0;border-radius:8px;padding:9px 16px;font-size:15px;cursor:pointer;margin-top:10px}
+.fb{margin-top:10px;max-width:900px;background:#fff;border:1px solid var(--line);border-radius:10px;padding:8px 14px;font-size:14px}
+.ok{color:var(--ok)}.bad{color:var(--bad)}
+.prog{font-size:13px;color:#44506a;margin-bottom:6px}
+</style>
+</head>
+<body>
+<h1>Ποια διαφάνεια είναι καλύτερη;</h1>
+<p class="hint">Σε κάθε γύρο διάλεξε την καλύτερη διαφάνεια και μετά τον λόγο.</p>
+<div id="app"></div>
+<script>
+const T=(t,s,x)=>`<div style="font-size:${s}cqw;font-weight:700;${x||''}">${t}</div>`;
+const P=(t,s,x)=>`<div style="font-size:${s}cqw;${x||''}">${t}</div>`;
+const sl=(bg,inner)=>`<div class="sl" style="background:${bg}"><div class="in">${inner}</div></div>`;
+const bl=(items,s,c)=>`<ul style="margin:0;padding-left:5cqw;font-size:${s}cqw;color:${c};line-height:1.4">${items.map(i=>`<li>${i}</li>`).join('')}</ul>`;
+const R=[
+ {ind:'Β4.11.9',why:['Το κείμενο διαβάζεται καλά πάνω στο φόντο','Έχει περισσότερα χρώματα','Έχει μεγαλύτερο τίτλο'],
+  good:sl('#10142b',T('Βαρύτητα',6,'color:#fff')+bl(['Η Γη: 9,8 N/kg','Ο Άρης: 3,7 N/kg'],4,'#fff')),
+  bad:sl('#ffffff',T('Βαρύτητα',6,'color:#ffe066')+bl(['Η Γη: 9,8 N/kg','Ο Άρης: 3,7 N/kg'],4,'#ffe9a8')),
+  expl:'Το κίτρινο κείμενο πάνω σε λευκό φόντο δεν διαβάζεται. Διαλέγουμε χρώμα κειμένου με καλή αντίθεση (Β4.11.9).'},
+ {ind:'Β4.11.1',why:['Έχει σύντομες φράσεις με κουκκίδες','Έχει περισσότερο κείμενο','Έχει μικρότερα γράμματα'],
+  good:sl('#fff',T('Ο Άρης',6)+bl(['Κόκκινος πλανήτης','Δύο φεγγάρια','Βαρύτητα 3,7 N/kg'],4,'#111')),
+  bad:sl('#fff',T('Ο Άρης',6)+P('Ο Άρης είναι ένας κόκκινος πλανήτης που έχει δύο μικρά φεγγάρια και η βαρύτητά του είναι 3,7 N/kg που είναι πολύ μικρότερη από της Γης.',3,'line-height:1.3;color:#111')),
+  expl:'Οι καλές διαφάνειες έχουν σύντομες και περιεκτικές φράσεις, με κουκκίδες ή αρίθμηση, όχι μεγάλες παραγράφους (Β4.11.1).'},
+ {ind:'Β4.9.21',why:['Κάθε διαφάνεια έχει διαφορετικό τίτλο','Έχει πιο μεγάλους τίτλους','Έχει περισσότερες διαφάνειες'],
+  good:`<div class="strip">${sl('#fff',T('Ο Άρης',8)+bl(['Κόκκινος'],5.6,'#111'))}${sl('#fff',T('Βαρύτητα στον Άρη',8)+bl(['3,7 N/kg'],5.6,'#111'))}</div>`,
+  bad:`<div class="strip">${sl('#fff',T('Ο Άρης',8)+bl(['Κόκκινος'],5.6,'#111'))}${sl('#fff',T('Ο Άρης',8)+bl(['3,7 N/kg'],5.6,'#111'))}</div>`,
+  expl:'Όταν δύο διαφάνειες έχουν τον ίδιο τίτλο, δεν ξεχωρίζουν στην προβολή ταξινόμησης. Κάθε διαφάνεια χρειάζεται δικό της τίτλο (Β4.9.21).'},
+ {ind:'Β4.10.4',why:['Οι διαφάνειες έχουν ίδιο φόντο και ίδια μορφοποίηση','Οι διαφάνειες έχουν πιο έντονα χρώματα','Οι διαφάνειες έχουν διαφορετική γραμματοσειρά'],
+  good:`<div class="strip">${sl('#10142b',T('Ο Άρης',8,'color:#fff')+bl(['Κόκκινος'],5.6,'#fff'))}${sl('#10142b',T('Βαρύτητα',8,'color:#fff')+bl(['3,7 N/kg'],5.6,'#fff'))}</div>`,
+  bad:`<div class="strip">${sl('#10142b',T('Ο Άρης',8,'color:#fff')+bl(['Κόκκινος'],5.6,'#fff'))}${sl('#ffe9a8',T('Βαρύτητα',8,"color:#7b1fa2;font-family:'Brush Script MT',cursive;font-style:italic")+bl(['3,7 N/kg'],5.6,'#7b1fa2'))}</div>`,
+  expl:'Μια παρουσίαση έχει συνέπεια όταν όλες οι διαφάνειες έχουν το ίδιο φόντο, γραμματοσειρά και στυλ. Το υπόδειγμα διαφανειών (slide master) το κάνει αυτόματα (Β4.10.4).'},
+ {ind:'Β4.13.3',why:['Η εικόνα κρατάει τις σωστές αναλογίες','Η εικόνα είναι μεγαλύτερη','Η εικόνα είναι πιο χαμηλά'],
+  good:sl('#fff',T('Ο πύραυλος',6)+`<div style="font-size:16cqw;line-height:1;text-align:center">🚀</div>`),
+  bad:sl('#fff',T('Ο πύραυλος',6)+`<div style="font-size:16cqw;line-height:1;text-align:center"><span style="display:inline-block;transform:scale(2.4,.5)">🚀</span></div>`),
+  expl:'Όταν αλλάζουμε το μέγεθος μιας εικόνας κρατάμε τις αναλογίες της, με τις γωνιακές λαβές, ώστε να μην παραμορφώνεται (Β4.13.3).'}
+];
+let i=0,score=0,order=[],picked=null,answered=false;
+const app=document.getElementById('app');
+function round(){
+  const r=R[i];order=[i%2===0?'good':'bad',i%2===0?'bad':'good'];if([1,3].includes(i))order.reverse();
+  picked=null;answered=false;
+  app.innerHTML=`<div class="prog">Γύρος ${i+1} από ${R.length}</div><div class="pair">${order.map((k,n)=>`<div class="opt" data-n="${n}"><b>Διαφάνεια ${'ΑΒ'[n]}</b>${r[k]}</div>`).join('')}</div>
+  <div class="q" id="q" hidden>Γιατί είναι καλύτερη; <select id="sel"><option value="">— διάλεξε —</option>${r.why.map((w,n)=>`<option value="${n}">${w}</option>`).join('')}</select><br><button class="go" id="ok">Έλεγχος</button></div><div id="fb"></div>`;
+  app.querySelectorAll('.opt').forEach(o=>o.onclick=()=>{if(answered)return;picked=+o.dataset.n;app.querySelectorAll('.opt').forEach(x=>x.classList.remove('pick'));o.classList.add('pick');document.getElementById('q').hidden=false});
+  document.getElementById('ok').onclick=check;
+}
+function check(){
+  if(answered)return;const s=document.getElementById('sel').value;if(s===''){document.getElementById('fb').innerHTML='<div class="fb bad">Διάλεξε και τον λόγο.</div>';return}
+  answered=true;const r=R[i];const rightPick=order[picked]==='good',rightWhy=+s===0;
+  app.querySelectorAll('.opt').forEach((o,n)=>{if(order[n]==='good')o.classList.add('right');else if(n===picked)o.classList.add('wrong')});
+  const pts=(rightPick?1:0)+(rightWhy?1:0);score+=pts;
+  document.getElementById('fb').innerHTML=`<div class="fb"><div class="${rightPick?'ok':'bad'}">${rightPick?'✔ Διάλεξες τη σωστή διαφάνεια.':'✘ Η καλύτερη ήταν η διαφάνεια '+'ΑΒ'[order.indexOf('good')]+'.'}</div><div class="${rightWhy?'ok':'bad'}">${rightWhy?'✔ Σωστός λόγος.':'✘ Ο σωστός λόγος: «'+r.why[0]+'».'}</div><div>${r.expl}</div><button class="go" id="nx">${i<R.length-1?'Επόμενος γύρος':'Τέλος'}</button></div>`;
+  document.getElementById('nx').onclick=()=>{i++;if(i<R.length)round();else end()};
+}
+function end(){app.innerHTML=`<div class="fb"><b>Σκορ: ${score} από ${R.length*2}.</b><div>Δείκτες που εξασκήθηκες: ${R.map(r=>r.ind).join(', ')}.</div><button class="go" id="again">Παίξε ξανά</button></div>`;document.getElementById('again').onclick=()=>{i=0;score=0;round()}}
+round();
+</script>
+</body>
+</html>
